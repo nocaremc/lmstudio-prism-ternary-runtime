@@ -4,6 +4,8 @@ Run PrismML's group-128 `Q2_0` Ternary-Bonsai models with NVIDIA CUDA inside LM 
 
 This project packages Prism's forked `llama.cpp` release as an LM Studio Engine Protocol runtime. It does **not** redistribute LM Studio, model weights, or compiled Prism binaries. The installer downloads Prism's release directly from its official GitHub repository and builds the local runtime from an official LM Studio runtime already installed on your machine.
 
+> **Vibe-coded, then tested for real.** This repository was built through an AI-assisted, hands-on debugging session. The scripts were subsequently exercised against the actual runtime, model, text API, and vision API rather than being published on vibes alone.
+
 ## Status
 
 - Tested with LM Studio `0.4.19` build 2
@@ -164,6 +166,16 @@ Validate scripts, JSON, and the installer fixture:
 ```bash
 ./tests/test-installer.sh
 ```
+
+## Acknowledgements
+
+Huge thanks to:
+
+- [PrismML](https://prismml.com) for Bonsai, Ternary-Bonsai, the research behind them, and the forked inference kernels that make these models practical.
+- The [llama.cpp](https://github.com/ggml-org/llama.cpp) and GGML contributors for building the local-inference foundation the entire setup runs on.
+- [LM Studio](https://lmstudio.ai) for making local models approachable and for Engine Protocol, which gives custom inference runtimes a clean integration boundary.
+
+This is an independent community project and is not affiliated with or endorsed by PrismML, llama.cpp, or LM Studio.
 
 ## License
 
