@@ -10,7 +10,7 @@ PRISM_ARCHIVE_URL="https://github.com/PrismML-Eng/llama.cpp/releases/download/${
 PRISM_ARCHIVE_SHA256_DEFAULT="7fd7629dcb41e4270393bacdfac5e3b59f8a4cb1359fbb2df8072ca1c8ed741f"
 
 RUNTIME_NAME="prism-ternary-linux-x86_64-nvidia-cuda12-avx2"
-RUNTIME_VERSION="0.1.0"
+RUNTIME_VERSION="0.2.1"
 BASE_RUNTIME_NAME="llama.cpp-linux-x86_64-nvidia-cuda12-avx2"
 BASE_RUNTIME_VERSION="2.25.0"
 
@@ -84,7 +84,8 @@ fi
 if [[ -f "$TARGET_DIR/.prism-release" ]] \
   && [[ "$(<"$TARGET_DIR/.prism-release")" == "$PRISM_RELEASE" ]] \
   && cmp -s "$REPO_DIR/manifests/backend-manifest.json" "$TARGET_DIR/backend-manifest.json" \
-  && [[ -x "$TARGET_DIR/llama-server" ]]; then
+  && cmp -s "$REPO_DIR/runtime/llama-server" "$TARGET_DIR/llama-server" \
+  && [[ -x "$TARGET_DIR/prism/llama-server" ]]; then
   info "Runtime is already installed and current: $TARGET_DIR"
 else
   if [[ -n "${PRISM_ARCHIVE_PATH:-}" ]]; then
@@ -99,15 +100,17 @@ else
   info "Cloning the official runtime scaffold into a staging directory"
   cp -a "$BASE_RUNTIME_DIR/." "$STAGING_DIR/"
 
-  info "Overlaying Prism's CUDA 12.8 llama.cpp build"
-  tar -xzf "$ARCHIVE_PATH" -C "$STAGING_DIR" --strip-components=1
+  info "Installing Prism's CUDA 12.8 llama.cpp build under prism/"
+  mkdir -p "$STAGING_DIR/prism"
+  tar -xzf "$ARCHIVE_PATH" -C "$STAGING_DIR/prism" --strip-components=1
+  install -m 0755 "$REPO_DIR/runtime/llama-server" "$STAGING_DIR/llama-server"
   cp "$REPO_DIR/manifests/backend-manifest.json" "$STAGING_DIR/backend-manifest.json"
   cp "$REPO_DIR/manifests/display-data.json" "$STAGING_DIR/display-data.json"
   cp "$REPO_DIR/manifests/engine-protocol-server-artifacts.json" "$STAGING_DIR/engine-protocol-server-artifacts.json"
   printf '%s\n' "$PRISM_RELEASE" > "$STAGING_DIR/.prism-release"
-  chmod +x "$STAGING_DIR/llama-server"
+  chmod +x "$STAGING_DIR/prism/llama-server"
 
-  LD_LIBRARY_PATH="$STAGING_DIR${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" \
+  LD_LIBRARY_PATH="$STAGING_DIR/prism${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" \
     "$STAGING_DIR/llama-server" --version >/dev/null
 
   if [[ -e "$TARGET_DIR" ]]; then
@@ -124,8 +127,8 @@ if command -v lms >/dev/null 2>&1; then
   if lms runtime select "${RUNTIME_NAME}@${RUNTIME_VERSION}" >/dev/null 2>&1; then
     info "Selected ${RUNTIME_NAME}@${RUNTIME_VERSION} for GGUF models."
   else
-    warn "LM Studio is not running, so the runtime was installed but not selected."
-    warn "After opening LM Studio 0.4.19+, run: lms runtime select '${RUNTIME_NAME}@${RUNTIME_VERSION}'"
+    warn "The runtime was installed but is not indexed yet."
+    warn "Restart LM Studio 0.4.19+, then run: lms runtime select '${RUNTIME_NAME}@${RUNTIME_VERSION}'"
   fi
 fi
 

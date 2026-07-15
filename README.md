@@ -13,6 +13,7 @@ This project packages Prism's forked `llama.cpp` release as an LM Studio Engine 
 - Tested with Prism `llama.cpp` release `prism-b9591-62061f9`
 - Tested with `prism-ml/Ternary-Bonsai-27B-gguf`
 - Text and BF16-projector vision input working
+- LM Studio's native embedding libraries remain ABI-matched and isolated from Prism's server libraries
 - Linux x86_64, NVIDIA CUDA 12.8, AVX2
 
 LM Studio 0.4.19 matters. Older builds can expose an Engine Protocol setting while compiling the feature itself off, causing the custom runtime to fall back to `LlamaV4` and fail with an ABI error such as:
@@ -41,6 +42,12 @@ git clone https://github.com/YOUR_NAME/lmstudio-prism-ternary-runtime.git
 cd lmstudio-prism-ternary-runtime
 ./scripts/install-runtime.sh
 ./scripts/verify-runtime.sh
+```
+
+When upgrading from runtime `0.1.0`, restart LM Studio after installation so it indexes `0.2.1`, then select the new runtime:
+
+```bash
+lms runtime select 'prism-ternary-linux-x86_64-nvidia-cuda12-avx2@0.2.1'
 ```
 
 Download the Ternary-Bonsai 27B model and vision projector to an NVMe-backed directory:
@@ -73,10 +80,11 @@ Run text and vision with your own image:
 
 2. Downloads Prism's official CUDA 12.8 archive and verifies its pinned SHA-256 checksum.
 3. Copies the official runtime into a staging directory. This supplies LM Studio's own bindings without redistributing them.
-4. Overlays Prism's `llama-server`, GGML, llama, CUDA, and multimodal libraries.
-5. Installs the Engine Protocol manifests from this repository.
-6. Smoke-tests `llama-server` before atomically moving the runtime into place.
-7. Selects the custom runtime with `lms runtime select` when LM Studio is running.
+4. Installs Prism's `llama-server`, GGML, llama, CUDA, and multimodal libraries under `prism/`.
+5. Installs a root-level launcher that forwards Engine Protocol requests to the isolated Prism server.
+6. Leaves LM Studio's official native libraries at the root for embeddings.
+7. Smoke-tests `llama-server` before atomically moving the runtime into place.
+8. Selects the custom runtime with `lms runtime select` when LM Studio is running.
 
 Existing custom runtime directories are moved to timestamped backups rather than deleted.
 
@@ -85,7 +93,7 @@ Existing custom runtime directories are moved to timestamped backups rather than
 Custom runtime:
 
 ```text
-~/.lmstudio/extensions/backends/prism-ternary-linux-x86_64-nvidia-cuda12-avx2-0.1.0
+~/.lmstudio/extensions/backends/prism-ternary-linux-x86_64-nvidia-cuda12-avx2-0.2.1
 ```
 
 Default model storage:
@@ -142,6 +150,17 @@ Then restart LM Studio. The custom runtime can remain installed without affectin
 Prism's current group-128 `Q2_0` GGUF uses ternary kernels from the Prism `llama.cpp` fork. It is not the same packing as mainline llama.cpp's group-64 `Q2_0`. CUDA support for this format is currently fork-only, so LM Studio's stock llama.cpp runtime cannot execute these files correctly.
 
 Engine Protocol provides the clean boundary: LM Studio manages chats, models, and APIs while Prism's matching `llama-server` owns inference.
+
+## Embedding compatibility
+
+Runtime `0.2.1` uses a split layout:
+
+```text
+runtime root/       LM Studio 2.25 native libraries plus a launcher script
+runtime root/prism/ Prism b9591 llama-server and matching ternary/CUDA libraries
+```
+
+LM Studio requires the Engine Protocol executable at the runtime root, while its embedding worker loads native libraries from that same root. The launcher satisfies the first requirement without exposing embeddings to Prism's incompatible llama.cpp ABI. Runtime `0.1.0` overlaid Prism at the root, so an embedding model could load and then fail with `Failed to get sequence embeddings`.
 
 ## Security and redistribution
 

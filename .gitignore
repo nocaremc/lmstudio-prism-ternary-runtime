@@ -3,4 +3,5 @@
 *.gguf
 *.part
 *.tar.gz
-runtime/
+runtime/*
+!runtime/llama-server

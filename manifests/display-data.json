@@ -7,8 +7,8 @@
       "description": "PrismML ternary Q2_0 CUDA runtime through LM Studio Engine Protocol",
       "releaseNotes": [
         {
-          "version": "0.1.0",
-          "releaseNotes": "Prism llama.cpp b9591 (62061f9), packaged for LM Studio Engine Protocol."
+          "version": "0.2.1",
+          "releaseNotes": "Keep LM Studio's native embedding libraries at the runtime root and launch the isolated Prism Engine Protocol server through a root-level wrapper."
         }
       ]
     }
