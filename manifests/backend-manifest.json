@@ -45,7 +45,7 @@
   "vendor_lib_package_names": [
     "linux-llama-cuda12-vendor-v1"
   ],
-  "minimum_lmstudio_version": "0.4.19",
+  "minimum_lmstudio_version": "0.4.0+15",
   "minimum_llmster_version": "0.0.1+9",
   "engine_protocol_server": {
     "runtime_kind": "llama-server",

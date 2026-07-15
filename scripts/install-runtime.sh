@@ -17,6 +17,7 @@ BASE_RUNTIME_VERSION="2.25.0"
 BACKENDS_DIR="${LMSTUDIO_BACKENDS_DIR:-$HOME/.lmstudio/extensions/backends}"
 BASE_RUNTIME_DIR="${LMSTUDIO_BASE_RUNTIME_DIR:-$BACKENDS_DIR/${BASE_RUNTIME_NAME}-${BASE_RUNTIME_VERSION}}"
 TARGET_DIR="${LMSTUDIO_TARGET_RUNTIME_DIR:-$BACKENDS_DIR/${RUNTIME_NAME}-${RUNTIME_VERSION}}"
+BACKUP_ROOT="${LMSTUDIO_BACKUP_DIR:-$(dirname -- "$BACKENDS_DIR")/backups}"
 CACHE_DIR="${XDG_CACHE_HOME:-$HOME/.cache}/lmstudio-prism-ternary-runtime"
 EXPECTED_SHA256="${PRISM_ARCHIVE_SHA256:-$PRISM_ARCHIVE_SHA256_DEFAULT}"
 STAGING_DIR=""
@@ -71,6 +72,20 @@ fi
 
 mkdir -p -- "$BACKENDS_DIR"
 
+shopt -s nullglob
+LEGACY_BACKUPS=("${TARGET_DIR}.backup."*)
+shopt -u nullglob
+if (( ${#LEGACY_BACKUPS[@]} > 0 )); then
+  mkdir -p -- "$BACKUP_ROOT"
+  for LEGACY_BACKUP in "${LEGACY_BACKUPS[@]}"; do
+    BACKUP_DESTINATION="$BACKUP_ROOT/$(basename -- "$LEGACY_BACKUP")"
+    [[ ! -e "$BACKUP_DESTINATION" ]] \
+      || BACKUP_DESTINATION="${BACKUP_DESTINATION}.$RANDOM"
+    info "Moving legacy in-tree backup to $BACKUP_DESTINATION"
+    mv -- "$LEGACY_BACKUP" "$BACKUP_DESTINATION"
+  done
+fi
+
 if [[ ! -d "$BASE_RUNTIME_DIR" ]]; then
   if command -v lms >/dev/null 2>&1; then
     info "Installing the official LM Studio CUDA 12 runtime used as the package scaffold"
@@ -114,7 +129,8 @@ else
     "$STAGING_DIR/llama-server" --version >/dev/null
 
   if [[ -e "$TARGET_DIR" ]]; then
-    BACKUP_DIR="${TARGET_DIR}.backup.$(date +%Y%m%d-%H%M%S)"
+    mkdir -p -- "$BACKUP_ROOT"
+    BACKUP_DIR="$BACKUP_ROOT/$(basename -- "$TARGET_DIR").backup.$(date +%Y%m%d-%H%M%S)"
     info "Moving the existing custom runtime to $BACKUP_DIR"
     mv -- "$TARGET_DIR" "$BACKUP_DIR"
   fi

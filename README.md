@@ -86,7 +86,7 @@ Run text and vision with your own image:
 7. Smoke-tests `llama-server` before atomically moving the runtime into place.
 8. Selects the custom runtime with `lms runtime select` when LM Studio is running.
 
-Existing custom runtime directories are moved to timestamped backups rather than deleted.
+Existing custom runtime directories are moved to timestamped backups under `~/.lmstudio/extensions/backups/` rather than deleted. Keeping backups outside `extensions/backends/` prevents LM Studio from indexing duplicate runtime manifests.
 
 ## Installed paths
 
