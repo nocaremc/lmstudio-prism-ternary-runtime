@@ -1,0 +1,6 @@
+.cache/
+*.AppImage
+*.gguf
+*.part
+*.tar.gz
+runtime/

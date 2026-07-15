@@ -1,0 +1,24 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate shell syntax
+        run: |
+          bash -n scripts/*.sh tests/*.sh
+      - name: Validate JSON
+        run: |
+          for file in manifests/*.json; do
+            python -m json.tool "$file" >/dev/null
+          done
+      - name: Test installer fixture
+        run: ./tests/test-installer.sh

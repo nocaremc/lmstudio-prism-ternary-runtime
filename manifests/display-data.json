@@ -1,0 +1,16 @@
+[
+  [
+    "en",
+    {
+      "langKey": "en",
+      "displayName": "Prism Ternary CUDA 12.8 (Linux)",
+      "description": "PrismML ternary Q2_0 CUDA runtime through LM Studio Engine Protocol",
+      "releaseNotes": [
+        {
+          "version": "0.1.0",
+          "releaseNotes": "Prism llama.cpp b9591 (62061f9), packaged for LM Studio Engine Protocol."
+        }
+      ]
+    }
+  ]
+]
